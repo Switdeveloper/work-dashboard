@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermes Work Process Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 1.2em;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background-color: #f8f9fa;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 4px solid #667eea;
+        }
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        .sessions {
+            padding: 30px;
+        }
+        .sessions h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .session-item {
+            background: white;
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #28a745;
+        }
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .session-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+        }
+        .session-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        .session-preview {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            border-left: 3px solid #6c757d;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-cli {
+            background-color: #28a745;
+            color: white;
+        }
+        .refresh-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto;
+            padding: 12px 24px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .refresh-btn:hover {
+            background-color: #5a67d8;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px;
+            border-left: 4px solid #dc3545;
+        }
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            .session-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Hermes Work Process Dashboard</h1>
+            <p>Real-time view of AI agent activities and sessions</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="total-sessions">-</div>
+                <div class="stat-label">Total Sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="today-sessions">-</div>
+                <div class="stat-label">Today's Sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-messages">-</div>
+                <div class="stat-label">Total Messages</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avg-message-length">-</div>
+                <div class="stat-label">Avg Message Length</div>
+            </div>
+        </div>
+        
+        <div class="sessions">
+            <h2>Recent Sessions</h2>
+            <div id="sessions-container">
+                <div class="loading">Loading sessions...</div>
+            </div>
+            <button class="refresh-btn" onclick="loadSessions()">Refresh Data</button>
+        </div>
+    </div>
+
+    <script>
+        // Mock data since we can't directly access the session search from frontend
+        // In a real implementation, this would fetch from an API or local storage
+        const mockSessions = [
+            {
+                id: "20260514_144050_7c4015",
+                title: "Automating website login with credentials",
+                source: "cli",
+                startedAt: 1778769713.374996,
+                lastActive: 1778772791.1962922,
+                messageCount: 169,
+                preview: "if i provide email login can you login on site"
+            },
+            {
+                id: "20260514_132339_a63cf9",
+                title: "Initial Greeting and Assistance Offer",
+                source: "cli",
+                startedAt: 1778765027.7572374,
+                lastActive: 1778766411.366335,
+                messageCount: 71,
+                preview: "hi"
+            },
+            {
+                id: "20260514_132017_4210ba",
+                title: null,
+                source: "cli",
+                startedAt: 1778764818.0386486,
+                lastActive: 1778764825.8686638,
+                messageCount: 2,
+                preview: "Hello, can you confirm you're using NVIDIA NIM?"
+            }
+        ];
+        
+        // Format timestamp
+        function formatTimestamp(timestamp) {
+            const date = new Date(timestamp * 1000);
+            return date.toLocaleString();
+        }
+        
+        // Calculate time ago
+        function timeAgo(timestamp) {
+            const seconds = Math.floor((Date.now() / 1000) - timestamp);
+            if (seconds < 60) return `${seconds}s ago`;
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            const days = Math.floor(hours / 24);
+            return `${days}d ago`;
+        }
+        
+        // Load and display sessions
+        function loadSessions() {
+            const statsDiv = document.getElementById('total-sessions');
+            const todayDiv = document.getElementById('today-sessions');
+            const messagesDiv = document.getElementById('total-messages');
+            const avgLengthDiv = document.getElementById('avg-message-length');
+            const sessionsContainer = document.getElementById('sessions-container');
+            
+            // Calculate stats
+            const totalSessions = mockSessions.length;
+            const today = new Date();
+            const todaySessions = mockSessions.filter(s => {
+                const sessionDate = new Date(s.startedAt * 1000);
+                return sessionDate.toDateString() === today.toDateString();
+            }).length;
+            const totalMessages = mockSessions.reduce((sum, s) => sum + s.messageCount, 0);
+            const avgMessageLength = totalSessions > 0 ? 
+                Math.round(mockSessions.reduce((sum, s) => sum + (s.preview ? s.preview.length : 0), 0) / totalSessions) : 0;
+            
+            // Update stats
+            statsDiv.textContent = totalSessions;
+            todayDiv.textContent = todaySessions;
+            messagesDiv.textContent = totalMessages;
+            avgLengthDiv.textContent = avgMessageLength;
+            
+            // Display sessions
+            if (mockSessions.length === 0) {
+                sessionsContainer.innerHTML = '<p>No sessions found.</p>';
+                return;
+            }
+            
+            sessionsContainer.innerHTML = mockSessions.map(session => {
+                const title = session.title || 'Untitled Session';
+                return `
+                    <div class="session-item">
+                        <div class="session-header">
+                            <h3 class="session-title">${title}</h3>
+                            <div>
+                                <span class="badge badge-cli">${session.source}</span>
+                                <span>${timeAgo(session.startedAt)}</span>
+                            </div>
+                        </div>
+                        <div class="session-meta">
+                            <span>${session.messageCount} messages</span>
+                            <span>${formatTimestamp(session.startedAt)}</span>
+                        </div>
+                        <div class="session-preview">
+                            ${session.preview || 'No preview available'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Load sessions on page load
+        document.addEventListener('DOMContentLoaded', loadSessions);
+    </script>
+</body>
+</html>
